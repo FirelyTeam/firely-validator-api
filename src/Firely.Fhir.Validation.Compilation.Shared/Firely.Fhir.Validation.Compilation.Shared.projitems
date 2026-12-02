@@ -16,6 +16,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\Corrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\CorrectorFactory.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ElementDefinitionCorrector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Correctors\ExpressionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ImagingSelectionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\MarkdownCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ObservationCorrector.cs" />
