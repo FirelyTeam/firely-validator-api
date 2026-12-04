@@ -28,6 +28,23 @@ namespace Firely.Fhir.Validation.Compilation.Shared.Correctors
 #endif
         };
 
+#if R4_AND_LATER
+        static CorrectorFactory()
+        {
+            // The name constraint correction applies to many resource types. It is added to the corrector of the type, if
+            // there is one, so that a type can have other corrections too.
+            foreach (var resourceType in NameConstraintCorrector.NAME_CONSTRAINTS.Keys)
+            {
+                var type = resourceType;
+                var nameCorrector = new Lazy<Corrector>(() => new NameConstraintCorrector(type));
+
+                TYPE_CORRECTORS[type] = TYPE_CORRECTORS.TryGetValue(type, out var typeCorrector)
+                    ? new Lazy<Corrector>(() => new CompositeCorrector(typeCorrector.Value, nameCorrector.Value))
+                    : nameCorrector;
+            }
+        }
+#endif
+
         public static Corrector? Get(StructureDefinition.StructureDefinitionKind? kind)
         {
             return kind == StructureDefinition.StructureDefinitionKind.Resource 

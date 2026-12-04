@@ -12,6 +12,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)CommonExtensionContextComponent.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\BundleCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\CareTeamCorrector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Correctors\CompositeCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ConstraintsCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\Corrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\CorrectorFactory.cs" />
@@ -19,6 +20,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ExpressionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ImagingSelectionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\MarkdownCorrector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Correctors\NameConstraintCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ObservationCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\OperationDefinitionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\QuestionnaireCorrector.cs" />
