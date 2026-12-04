@@ -16,6 +16,7 @@ namespace Firely.Fhir.Validation.Compilation.Shared.Correctors
 #if R4_AND_LATER
             { "CareTeam", new Lazy<Corrector>(() => new CareTeamCorrector()) },
             { "ElementDefinition", new Lazy<Corrector>(() => new ElementDefinitionCorrector()) },
+            { "Expression", new Lazy<Corrector>(() => new ExpressionCorrector()) },
             { "ImagingSelection", new Lazy<Corrector>(() => new ImagingSelectionCorrector()) },
             { "OperationDefinition", new Lazy<Corrector>(() => new OperationDefinitionCorrector()) },
 #endif
