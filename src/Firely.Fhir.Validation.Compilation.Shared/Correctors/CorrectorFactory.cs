@@ -27,6 +27,14 @@ namespace Firely.Fhir.Validation.Compilation.Shared.Correctors
 #endif
         };
 
+#if R4_AND_LATER
+        static CorrectorFactory()
+        {
+            foreach (var resourceType in NameConstraintCorrector.NAME_CONSTRAINTS.Keys)
+                TYPE_CORRECTORS.Add(resourceType, new Lazy<Corrector>(() => new NameConstraintCorrector(resourceType)));
+        }
+#endif
+
         public static Corrector? Get(StructureDefinition.StructureDefinitionKind? kind)
         {
             return kind == StructureDefinition.StructureDefinitionKind.Resource 

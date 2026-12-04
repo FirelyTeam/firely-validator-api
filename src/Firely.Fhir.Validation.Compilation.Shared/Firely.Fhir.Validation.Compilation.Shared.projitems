@@ -18,6 +18,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ElementDefinitionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ImagingSelectionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\MarkdownCorrector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Correctors\NameConstraintCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ObservationCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\OperationDefinitionCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\QuestionnaireCorrector.cs" />

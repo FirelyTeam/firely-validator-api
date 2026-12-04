@@ -8,6 +8,8 @@ internal class OperationDefinitionCorrector : ConstraintsCorrector
 {
     public OperationDefinitionCorrector() : base("http://hl7.org/fhir/StructureDefinition/OperationDefinition")
     {
+        RegisterNameConstraint("OperationDefinition", "opd-0", "opd-0");
+
         // correct opd-3:
         RegisterInvalidConstraint("OperationDefinition.parameter", 
                                   "opd-3",
