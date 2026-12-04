@@ -120,34 +120,6 @@ internal abstract class ConstraintsCorrector(string baseUrl) : Corrector
         }
     }
 
-    private const string UNANCHORED_NAME_REGEX = "name.matches('[A-Z]([A-Za-z0-9_]){0,254}')";
-    private const string ANCHORED_NAME_REGEX = "name.exists() implies name.matches('^[A-Z]([A-Za-z0-9_]){0,254}$')";
-
-    /// <summary>
-    /// Registers the correction of the "name" constraint (e.g. sdf-0, que-0), which is present on most
-    /// canonical resources in R4 and R4B. FHIRPath matches() succeeds on a partial match, so the published pattern
-    /// accepts a name like '1abc' via its substring 'abc'. The correction anchors the pattern.
-    /// </summary>
-    /// <param name="path">The path of the element on which the constraint is defined (the resource type).</param>
-    /// <param name="r4Key">The constraint key in R4, or null if the constraint does not exist in R4.</param>
-    /// <param name="r4bKey">The constraint key in R4B, or null if the constraint does not exist in R4B.</param>
-    /// <param name="r4bDoubledExists">Whether the R4B expression is published with a duplicated
-    /// "name.exists() implies" prefix (this is the case for ValueSet).</param>
-    protected void RegisterNameConstraint(string path, string? r4Key, string? r4bKey, bool r4bDoubledExists = false)
-    {
-        if (r4Key is not null)
-            RegisterInvalidConstraint(path, r4Key, UNANCHORED_NAME_REGEX, ANCHORED_NAME_REGEX, FhirRelease.R4);
-
-        if (r4bKey is not null)
-        {
-            var r4bExpression = "name.exists() implies " + UNANCHORED_NAME_REGEX;
-            if (r4bDoubledExists)
-                r4bExpression = "name.exists() implies " + r4bExpression;
-
-            RegisterInvalidConstraint(path, r4bKey, r4bExpression, ANCHORED_NAME_REGEX, FhirRelease.R4B);
-        }
-    }
-
     protected void RegisterMissingConstraint(string path, string key, Func<ConstraintComponent> createConstraint, params FhirRelease[] releases)
     {
         if (releases.Length == 0)

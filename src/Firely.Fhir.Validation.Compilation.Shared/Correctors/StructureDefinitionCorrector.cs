@@ -8,8 +8,6 @@ internal class StructureDefinitionCorrector : ConstraintsCorrector
 {
     public StructureDefinitionCorrector() : base("http://hl7.org/fhir/StructureDefinition/StructureDefinition")
     {
-        RegisterNameConstraint("StructureDefinition", "sdf-0", "sdf-0");
-
         // do not use $this (see https://jira.hl7.org/browse/FHIR-37761)
         RegisterInvalidConstraint("StructureDefinition.snapshot", 
                                   "sdf-24",

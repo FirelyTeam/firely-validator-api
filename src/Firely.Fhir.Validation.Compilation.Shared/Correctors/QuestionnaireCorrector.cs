@@ -8,8 +8,6 @@ internal class QuestionnaireCorrector : ConstraintsCorrector
 {
     public QuestionnaireCorrector() : base("http://hl7.org/fhir/StructureDefinition/Questionnaire")
     {
-        RegisterNameConstraint("Questionnaire", "que-0", "que-0");
-
         // correct datatype in expression:
         RegisterInvalidConstraint("Questionnaire.item.enableWhen",
                                   "que-7",

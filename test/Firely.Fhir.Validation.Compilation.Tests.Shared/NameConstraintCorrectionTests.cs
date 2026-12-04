@@ -154,6 +154,33 @@ namespace Firely.Fhir.Validation.Compilation.Tests
             isTrue(createResource(type, null), guarded).Should().BeTrue();
         }
 
+        /// <summary>
+        /// Some resource types have another correction as well (a type has a corrector of its own).
+        /// These should still get the correction of the name constraint.
+        /// </summary>
+        [Fact]
+        public async Task ResourceTypesWithAnotherCorrectionShouldGetBothCorrections()
+        {
+            await assertCorrected("Questionnaire", "que-0", "name.exists() implies name.matches('^[A-Z]");
+#if R4
+            await assertCorrected("Questionnaire", "que-7", "answer is boolean");
+#endif
+            await assertCorrected("OperationDefinition", "opd-0", "name.exists() implies name.matches('^[A-Z]");
+            await assertCorrected("OperationDefinition", "opd-3", "type.memberOf('http://hl7.org/fhir/ValueSet/resource-types')");
+#if R4B
+            await assertCorrected("StructureDefinition", "sdf-0", "name.exists() implies name.matches('^[A-Z]");
+            await assertCorrected("StructureDefinition", "sdf-24", "$this.id.length()");
+#endif
+        }
+
+        private async Task assertCorrected(string type, string key, string expectedPart)
+        {
+            var sd = await _fixture.ResourceResolver.FindStructureDefinitionForCoreTypeAsync(type);
+            var constraint = sd!.Snapshot!.Element.SelectMany(elem => elem.Constraint).Single(ce => ce.Key == key);
+
+            constraint.Expression.Should().Contain(expectedPart, $"{key} of {type} should be corrected");
+        }
+
         [Fact]
         public async Task NoCoreResourceHasAnUnanchoredNameConstraint()
         {

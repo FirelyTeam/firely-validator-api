@@ -12,6 +12,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)CommonExtensionContextComponent.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\BundleCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\CareTeamCorrector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Correctors\CompositeCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\ConstraintsCorrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\Corrector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Correctors\CorrectorFactory.cs" />
