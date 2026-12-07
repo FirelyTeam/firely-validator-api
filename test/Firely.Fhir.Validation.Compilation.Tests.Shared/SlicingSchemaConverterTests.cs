@@ -189,10 +189,10 @@ namespace Firely.Fhir.Validation.Compilation.Tests
 
             var expectedSlice = new SliceValidator(false, false, _sliceClosedAssertion,
                 new SliceValidator.SliceCase("Exists",
-                    condition: new PathSelectorValidator("family", new CardinalityValidator(1, 1)),
+                    condition: new PathSelectorValidator("family", new ExistsDiscriminatorValidator(1, 1)),
                     assertion: new ElementSchema("#Patient.name:Exists")),
                 new SliceValidator.SliceCase("NotExists",
-                    condition: new PathSelectorValidator("family", new CardinalityValidator(0, 0)),
+                    condition: new PathSelectorValidator("family", new ExistsDiscriminatorValidator(0, 0)),
                     assertion: new ElementSchema("#Patient.name:NotExists"))
                 );
 
