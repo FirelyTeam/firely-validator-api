@@ -115,6 +115,11 @@ Firely.Fhir.Validation.DefinitionsAssertion.ToJson() -> Newtonsoft.Json.Linq.JTo
 Firely.Fhir.Validation.ElementSchema
 Firely.Fhir.Validation.ElementSchema.ElementSchema(Firely.Fhir.Validation.Canonical! id, params Firely.Fhir.Validation.IAssertion![]! members) -> void
 Firely.Fhir.Validation.ElementSchema.ElementSchema(Firely.Fhir.Validation.Canonical! id, System.Collections.Generic.IEnumerable<Firely.Fhir.Validation.IAssertion!>! members) -> void
+Firely.Fhir.Validation.ExistsDiscriminatorValidator
+Firely.Fhir.Validation.ExistsDiscriminatorValidator.ExistsDiscriminatorValidator(int? min, int? max) -> void
+Firely.Fhir.Validation.ExistsDiscriminatorValidator.Max.get -> int?
+Firely.Fhir.Validation.ExistsDiscriminatorValidator.Min.get -> int?
+Firely.Fhir.Validation.ExistsDiscriminatorValidator.ToJson() -> Newtonsoft.Json.Linq.JToken!
 Firely.Fhir.Validation.ExtensionContextValidator
 Firely.Fhir.Validation.ExtensionContextValidator.Contexts.get -> System.Collections.Generic.IReadOnlyList<Firely.Fhir.Validation.ExtensionContextValidator.TypedContext!>!
 Firely.Fhir.Validation.ExtensionContextValidator.ContextType
@@ -485,6 +490,7 @@ static Firely.Fhir.Validation.Canonical.implicit operator Firely.Fhir.Validation
 static Firely.Fhir.Validation.Canonical.operator !=(Firely.Fhir.Validation.Canonical? left, Firely.Fhir.Validation.Canonical? right) -> bool
 static Firely.Fhir.Validation.Canonical.operator ==(Firely.Fhir.Validation.Canonical? left, Firely.Fhir.Validation.Canonical? right) -> bool
 static Firely.Fhir.Validation.CardinalityValidator.FromMinMax(int? min, string? max) -> Firely.Fhir.Validation.CardinalityValidator!
+static Firely.Fhir.Validation.ExistsDiscriminatorValidator.FromMinMax(int? min, string? max) -> Firely.Fhir.Validation.ExistsDiscriminatorValidator!
 static Firely.Fhir.Validation.ExtensionSchema.GetExtensionUri(Hl7.Fhir.Model.PocoNode! instance) -> Firely.Fhir.Validation.Canonical?
 static Firely.Fhir.Validation.FhirPathValidator.DefaultCompiler.get -> Hl7.FhirPath.FhirPathCompiler!
 static Firely.Fhir.Validation.IssueAssertion.operator !=(Firely.Fhir.Validation.IssueAssertion? left, Firely.Fhir.Validation.IssueAssertion? right) -> bool

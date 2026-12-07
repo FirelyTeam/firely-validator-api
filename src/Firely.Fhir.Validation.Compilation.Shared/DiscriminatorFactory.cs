@@ -62,7 +62,11 @@ namespace Firely.Fhir.Validation.Compilation
             // will be "0" for the non-exists case. I've taken it a bit more generally, re-using the CardinalityAssertion,
             // so you could even use Min = 2... or a specific max.  The spec is very unclear about this, I've filed an
             // issue about it (https://jira.hl7.org/browse/FHIR-31603)
-            return CardinalityValidator.FromMinMax(spec.Min, spec.Max);
+            //
+            // The check must also be made when the discriminator path selects nothing: an absent element has a count of 0,
+            // which should not match a slice that requires it (like the Java validator, which tests min >= 1 as 'path.exists()'
+            // and max = 0 as 'path.exists().not()'). The CardinalityValidator itself passes an empty selection, so it cannot be used.
+            return ExistsDiscriminatorValidator.FromMinMax(spec.Min, spec.Max);
         }
 
         private static IAssertion buildCombinedDiscriminator(string name, ElementDefinitionNavigator nav)

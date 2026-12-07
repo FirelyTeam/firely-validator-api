@@ -44,6 +44,13 @@ namespace Firely.Fhir.Validation.Compilation.Tests
         }
 
         [Fact]
+        public void CompilationDefinesNoAssertionTypes()
+        {
+            // Assertion types belong in Firely.Fhir.Validation, where they are public and serializable (see CLAUDE.md).
+            typeof(SchemaBuilder).Assembly.GetTypes().Where(typeof(IAssertion).IsAssignableFrom).Should().BeEmpty();
+        }
+
+        [Fact]
         public void CompareToCorrectSchemaSnaps()
         {
             compareToSchemaSnaps(false);
