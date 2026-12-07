@@ -56,7 +56,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\TypeReferenceBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CommonTypeRefComponent.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DiscriminatorFactory.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)ExistsDiscriminatorValidator.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ISchemaBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)IsExternalInit.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilder.cs" />

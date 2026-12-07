@@ -200,6 +200,9 @@ namespace Firely.Fhir.Validation.Compilation.Tests
                 .Excluding(ctx => excludeSliceAssertionCheck(ctx))
                 .UsingCanonicalCompare()
                 );
+
+            // The equivalency check above skips the validator inside each condition.
+            slice.Slices.Select(s => ((PathSelectorValidator)s.Condition).Other).Should().AllBeOfType<ExistsDiscriminatorValidator>();
         }
 
 
