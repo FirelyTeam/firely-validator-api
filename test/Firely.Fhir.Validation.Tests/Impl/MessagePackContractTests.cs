@@ -7,7 +7,6 @@
  */
 
 using FluentAssertions;
-using MessagePack;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
@@ -73,6 +72,11 @@ namespace Firely.Fhir.Validation.Tests
             }
         }
 
+        // Matched by name: the library takes the attribute from MessagePack.Annotations 3.x, while MessagePack 4 (which
+        // these tests may reference) declares its own copy in MessagePack.dll, so the two types are not the same.
+        private static bool isSerializationConstructor(ConstructorInfo c) =>
+            c.GetCustomAttributes(false).Any(a => a.GetType().FullName == "MessagePack.SerializationConstructorAttribute");
+
         private static IEnumerable<string> checkType(Type type)
         {
             var members = serializedMembers(type).ToList();
@@ -82,7 +86,7 @@ namespace Firely.Fhir.Validation.Tests
                 string.Equals(m.Name, p.Name, StringComparison.OrdinalIgnoreCase) &&
                 (p.ParameterType == m.Type || p.ParameterType.IsAssignableFrom(m.Type))));
 
-            var chosen = ctors.Where(c => c.GetCustomAttribute<SerializationConstructorAttribute>() is not null).ToList();
+            var chosen = ctors.Where(isSerializationConstructor).ToList();
             if (chosen.Count == 0)
             {
                 var top = ctors.Where(matches).GroupBy(c => c.GetParameters().Length).MaxBy(g => g.Key);
