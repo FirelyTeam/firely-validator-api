@@ -7,7 +7,6 @@
   </PropertyGroup>
  
   <ItemGroup>
-    <PackageReference Include="Hl7.Fhir.Conformance" Version="6.10.0" />
     <ProjectReference Include="..\..\src\Firely.Fhir.Validation\Firely.Fhir.Validation.csproj" />
 <!--    <ProjectReference Include="..\Benchmarks\Benchmarks.csproj" />-->
     <PackageReference Include="Hl7.Fhir.R5" Version="$(FirelySdkVersion)" />
