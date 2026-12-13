@@ -11,6 +11,7 @@ using Hl7.Fhir.ElementModel;
 using Hl7.Fhir.Model;
 using Hl7.Fhir.Support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
 using System.Collections.Generic;
 
 namespace Firely.Fhir.Validation.Tests
@@ -37,8 +38,8 @@ namespace Firely.Fhir.Validation.Tests
 
         public override IEnumerable<object?[]> GetData()
         {
-            var mustHaveValue = new MustHaveValueValidator();
-            var alternatives = new MustHaveValueValidator([DAR, NULL_FLAVOR]);
+            var mustHaveValue = new MustHaveValueValidator(mustHaveValue: true);
+            var alternatives = new MustHaveValueValidator(mustHaveValue: false, [DAR, NULL_FLAVOR]);
             var issue = Issue.CONTENT_ELEMENT_MUST_HAVE_VALUE_OR_CHILDREN;
 
             yield return [mustHaveValue, withValue(), true, null, "mustHaveValue: a value is present"];
@@ -51,8 +52,7 @@ namespace Firely.Fhir.Validation.Tests
             yield return [alternatives, withoutValue(NULL_FLAVOR), true, null, "valueAlternatives: any of the listed extensions will do"];
             yield return [alternatives, withoutValue(OTHER, DAR), true, null, "valueAlternatives: other extensions may appear next to a listed one"];
             yield return [alternatives, withoutValue(OTHER), false, issue, "valueAlternatives: an unlisted extension does not replace the value"];
-            yield return [new MustHaveValueValidator([DAR + "|5.0.0"]), withoutValue(DAR), true, null, "valueAlternatives: versions of the canonicals are ignored"];
-            yield return [new MustHaveValueValidator([DAR]), withoutValue(DAR + "|5.0.0"), true, null, "valueAlternatives: versions of the extension urls are ignored"];
+            yield return [new MustHaveValueValidator(mustHaveValue: false, [DAR + "|5.0.0"]), withoutValue(DAR), true, null, "valueAlternatives: versions of the canonicals are ignored"];
         }
     }
 
@@ -62,17 +62,31 @@ namespace Firely.Fhir.Validation.Tests
         [TestMethod]
         public void Constructors()
         {
-            var mustHaveValue = new MustHaveValueValidator();
+            var mustHaveValue = new MustHaveValueValidator(mustHaveValue: true);
             mustHaveValue.MustHaveValue.Should().BeTrue();
             mustHaveValue.ValueAlternatives.Should().BeEmpty();
             mustHaveValue.ToJson().ToString().Should().Be("\"mustHaveValue\": true");
 
-            new MustHaveValueValidator([]).MustHaveValue.Should().BeTrue();
+            new MustHaveValueValidator(mustHaveValue: true, []).MustHaveValue.Should().BeTrue();
 
-            var alternatives = new MustHaveValueValidator(["http://example.org/a", "http://example.org/b"]);
+            var alternatives = new MustHaveValueValidator(mustHaveValue: false,
+                ["http://example.org/a", "http://example.org/b|1.0", " ", "http://example.org/a"]);
             alternatives.MustHaveValue.Should().BeFalse();
             alternatives.ValueAlternatives.Should().Equal("http://example.org/a", "http://example.org/b");
             alternatives.ToJson().ToString(Newtonsoft.Json.Formatting.None).Should().Be("\"valueAlternatives\":[\"http://example.org/a\",\"http://example.org/b\"]");
+        }
+
+        [TestMethod]
+        public void InvalidConstructors()
+        {
+            Action both = () => _ = new MustHaveValueValidator(mustHaveValue: true, ["http://example.org/a"]);
+            both.Should().Throw<IncorrectElementDefinitionException>("eld-28 forbids valueAlternatives with mustHaveValue");
+
+            Action neither = () => _ = new MustHaveValueValidator(mustHaveValue: false);
+            neither.Should().Throw<IncorrectElementDefinitionException>();
+
+            Action onlyBlanks = () => _ = new MustHaveValueValidator(mustHaveValue: false, [" "]);
+            onlyBlanks.Should().Throw<IncorrectElementDefinitionException>();
         }
 
         [TestMethod]

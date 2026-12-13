@@ -36,13 +36,13 @@ namespace Firely.Fhir.Validation.Compilation
             // the stricter mustHaveValue wins.
             if (mustHaveValue(def))
             {
-                yield return new MustHaveValueValidator();
+                yield return new MustHaveValueValidator(mustHaveValue: true);
                 yield break;
             }
 
             var alternatives = valueAlternatives(def);
             if (alternatives.Count > 0)
-                yield return new MustHaveValueValidator(alternatives);
+                yield return new MustHaveValueValidator(mustHaveValue: false, alternatives);
         }
 
         private static bool mustHaveValue(ElementDefinition def)
@@ -55,18 +55,26 @@ namespace Firely.Fhir.Validation.Compilation
 
         private static List<string> valueAlternatives(ElementDefinition def)
         {
+            // The extension's value is a canonical from R4 on, and a uri in STU3.
             var fromExtensions = def.Extension
                 .Where(e => e.Url == VALUE_ALTERNATIVES_EXTENSION)
-                .Select(e => (e.Value as PrimitiveType)?.JsonValue?.ToString());
+                .Select(e => e.Value switch
+                {
+#if !STU3
+                    Hl7.Fhir.Model.Canonical canonical => canonical.Value,
+#endif
+                    FhirUri uri => uri.Value,
+                    _ => null
+                });
 #if !STU3
             var fromElement = def.ValueAlternatives ?? [];
 #else
             var fromElement = Enumerable.Empty<string>();
 #endif
+            // MustHaveValueValidator drops blanks, versions and duplicates.
             return fromElement.Concat(fromExtensions)
                 .Where(url => !string.IsNullOrWhiteSpace(url))
                 .Select(url => url!)
-                .Distinct()
                 .ToList();
         }
     }

@@ -57,10 +57,20 @@ namespace Firely.Fhir.Validation.Compilation.Tests
         public const string EXPANDEDPRIMITIVES = "http://validationtest.org/fhir/StructureDefinition/ExpandedPrimitives";
 
         /// <summary>
-        /// Patient profile using the cross-version extensions for ElementDefinition.mustHaveValue (on birthDate)
-        /// and ElementDefinition.valueAlternatives (on gender, allowing only data-absent-reason).
+        /// Patient profile using the cross-version extensions for ElementDefinition.mustHaveValue (on name.given,
+        /// birthDate and deceased[x]) and ElementDefinition.valueAlternatives (on active, allowing only data-absent-reason).
         /// </summary>
         public const string MUSTHAVEVALUE = "http://validationtest.org/fhir/StructureDefinition/MustHaveValue";
+
+        /// <summary>
+        /// An empty profile on <see cref="MUSTHAVEVALUE"/>, which should inherit its constraints.
+        /// </summary>
+        public const string MUSTHAVEVALUEDERIVED = "http://validationtest.org/fhir/StructureDefinition/MustHaveValueDerived";
+
+        /// <summary>
+        /// Like <see cref="MUSTHAVEVALUE"/>, but with the R5 elements instead of the cross-version extensions (R5 only).
+        /// </summary>
+        public const string MUSTHAVEVALUENATIVE = "http://validationtest.org/fhir/StructureDefinition/MustHaveValueNative";
 
         public const string EMPTYSNAPSHOTUNKNOWNBASE = "http://validationtest.org/fhir/StructureDefinition/EmptySnapshotDueToUnknownBaseProfile";
 
@@ -113,31 +123,67 @@ namespace Firely.Fhir.Validation.Compilation.Tests
             buildSliceWithRepeatingChildrenTestcase(),
             buildExpandedPrimitives(),
             buildMustHaveValue(),
+            createTestSD(MUSTHAVEVALUEDERIVED, "MustHaveValueDerived", "An empty profile on the MustHaveValue profile",
+                FHIRAllTypes.Patient, MUSTHAVEVALUE),
+#if R5
+            buildMustHaveValueNative(),
+#endif
         ];
+
+        private const string MUST_HAVE_VALUE_EXTENSION = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.mustHaveValue";
+        private const string VALUE_ALTERNATIVES_EXTENSION = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.valueAlternatives";
+        /// <summary>
+        /// The extension the MustHaveValue profiles allow in place of Patient.active's value.
+        /// </summary>
+        /// <remarks>STU3 uses a stand-in: the validator rejects STU3's data-absent-reason (context type datatype,
+        /// context "*") on every primitive, independently of mustHaveValue.</remarks>
+#if STU3
+        public const string MUSTHAVEVALUE_ALTERNATIVE = "http://validationtest.org/fhir/StructureDefinition/absent-reason";
+#else
+        public const string MUSTHAVEVALUE_ALTERNATIVE = "http://hl7.org/fhir/StructureDefinition/data-absent-reason";
+#endif
 
         private static StructureDefinition buildMustHaveValue()
         {
             var result = createTestSD(MUSTHAVEVALUE, "MustHaveValue",
-                "Patient profile that does not allow birthDate's value to be replaced, and gender's only by a data-absent-reason", FHIRAllTypes.Patient);
+                "Patient profile that does not allow the values of name.given, birthDate and deceased[x] to be replaced, and active's only by a data-absent-reason (or its STU3 stand-in)",
+                FHIRAllTypes.Patient);
 
             var cons = result.Differential!.Element;
 
-            var gender = new ElementDefinition("Patient.gender");
+            var active = new ElementDefinition("Patient.active");
 #if STU3
-            gender.AddExtension("http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.valueAlternatives",
-                new FhirUri("http://hl7.org/fhir/StructureDefinition/data-absent-reason"));
+            active.AddExtension(VALUE_ALTERNATIVES_EXTENSION, new FhirUri(MUSTHAVEVALUE_ALTERNATIVE));
 #else
-            gender.AddExtension("http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.valueAlternatives",
-                new Hl7.Fhir.Model.Canonical("http://hl7.org/fhir/StructureDefinition/data-absent-reason"));
+            active.AddExtension(VALUE_ALTERNATIVES_EXTENSION, new Hl7.Fhir.Model.Canonical(MUSTHAVEVALUE_ALTERNATIVE));
 #endif
-            cons.Add(gender);
+            cons.Add(active);
 
-            var birthDate = new ElementDefinition("Patient.birthDate");
-            birthDate.SetExtension("http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.mustHaveValue", new FhirBoolean(true));
-            cons.Add(birthDate);
+            foreach (var path in new[] { "Patient.name.given", "Patient.birthDate", "Patient.deceased[x]" })
+            {
+                var element = new ElementDefinition(path);
+                element.SetExtension(MUST_HAVE_VALUE_EXTENSION, new FhirBoolean(true));
+                cons.Add(element);
+            }
 
             return result;
         }
+
+#if R5
+        private static StructureDefinition buildMustHaveValueNative()
+        {
+            var result = createTestSD(MUSTHAVEVALUENATIVE, "MustHaveValueNative",
+                "Patient profile like MustHaveValue, using the R5 elements mustHaveValue and valueAlternatives",
+                FHIRAllTypes.Patient);
+
+            var cons = result.Differential!.Element;
+            cons.Add(new ElementDefinition("Patient.active") { ValueAlternatives = [MUSTHAVEVALUE_ALTERNATIVE] });
+            foreach (var path in new[] { "Patient.name.given", "Patient.birthDate", "Patient.deceased[x]" })
+                cons.Add(new ElementDefinition(path) { MustHaveValue = true });
+
+            return result;
+        }
+#endif
 
         private static StructureDefinition buildExpandedPrimitives()
         {

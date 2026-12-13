@@ -78,6 +78,15 @@ namespace Firely.Fhir.Validation.Compilation.Tests
         }
 
         [TestMethod]
+        public void ValueAlternativesOfAnotherTypeAreIgnored()
+        {
+            var def = new ElementDefinition("Patient.birthDate");
+            def.AddExtension(MustHaveValueBuilder.VALUE_ALTERNATIVES_EXTENSION, new FhirString(DAR));
+
+            build(def).Should().BeEmpty();
+        }
+
+        [TestMethod]
         public void MustHaveValueWinsOverValueAlternatives()
         {
             // Forbidden by eld-28, but should it happen, the stricter rule applies.

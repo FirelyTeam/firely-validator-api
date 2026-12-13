@@ -246,8 +246,8 @@ Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode.MaxValue = 1 -> Firel
 Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode.MinValue = 0 -> Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode
 Firely.Fhir.Validation.MustHaveValueValidator
 Firely.Fhir.Validation.MustHaveValueValidator.MustHaveValue.get -> bool
-Firely.Fhir.Validation.MustHaveValueValidator.MustHaveValueValidator(System.Collections.Generic.IEnumerable<string!>? valueAlternatives = null) -> void
-Firely.Fhir.Validation.MustHaveValueValidator.ValueAlternatives.get -> string![]!
+Firely.Fhir.Validation.MustHaveValueValidator.MustHaveValueValidator(bool mustHaveValue, System.Collections.Generic.IEnumerable<string!>? valueAlternatives = null) -> void
+Firely.Fhir.Validation.MustHaveValueValidator.ValueAlternatives.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Firely.Fhir.Validation.MultiElementSchemaResolver
 Firely.Fhir.Validation.MultiElementSchemaResolver.GetSchema(Firely.Fhir.Validation.Canonical! schemaUri) -> Firely.Fhir.Validation.ElementSchema?
 Firely.Fhir.Validation.MultiElementSchemaResolver.MultiElementSchemaResolver(params Firely.Fhir.Validation.IElementSchemaResolver![]! sources) -> void

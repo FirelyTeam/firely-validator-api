@@ -23,10 +23,10 @@ namespace Firely.Fhir.Validation
     /// <c>ElementDefinition.mustHaveValue</c> and <c>ElementDefinition.valueAlternatives</c>.
     /// </summary>
     /// <remarks>
-    /// When <see cref="ValueAlternatives"/> is empty, the primitive must have a value (<c>mustHaveValue</c>):
-    /// no extension may replace it. Otherwise, a primitive without a value must carry at least one of the
-    /// listed extensions (<c>valueAlternatives</c>); other extensions may appear next to it. A primitive that
-    /// has a value always passes, and the check does not apply to non-primitive instances.
+    /// When <see cref="MustHaveValue"/> is set, no extension may replace the primitive's value. Otherwise,
+    /// a primitive without a value must carry at least one of the extensions in <see cref="ValueAlternatives"/>;
+    /// other extensions may appear next to it. A primitive that has a value always passes, and the check does
+    /// not apply to non-primitive instances.
     /// </remarks>
     [DataContract]
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -38,33 +38,51 @@ namespace Firely.Fhir.Validation
     public class MustHaveValueValidator : BasicValidator
     {
         /// <summary>
-        /// The canonical urls of the extensions that may appear in place of the primitive's value.
-        /// Empty when no extension may replace the value.
+        /// Whether the primitive must always have a value, i.e. no extension may replace it (<c>mustHaveValue</c>).
         /// </summary>
         [DataMember]
-        public string[] ValueAlternatives { get; private set; }
+        public bool MustHaveValue { get; private set; }
+
+        /// <summary>
+        /// The canonical urls (without version) of the extensions that may appear in place of the primitive's
+        /// value (<c>valueAlternatives</c>). Empty when <see cref="MustHaveValue"/> is set.
+        /// </summary>
+        [DataMember]
+        public IReadOnlyList<string> ValueAlternatives { get; private set; }
 
         /// <summary>
         /// Initializes a new MustHaveValueValidator.
         /// </summary>
-        /// <param name="valueAlternatives">The canonical urls of the extensions that may appear in place of
-        /// the primitive's value. Pass <c>null</c> or an empty list when the value cannot be replaced by an
-        /// extension at all (<c>mustHaveValue</c>).</param>
-        public MustHaveValueValidator(IEnumerable<string>? valueAlternatives = null)
+        /// <param name="mustHaveValue">Whether no extension may replace the primitive's value (<c>mustHaveValue</c>).</param>
+        /// <param name="valueAlternatives">The canonical urls of the extensions that may appear in place of the
+        /// primitive's value (<c>valueAlternatives</c>). Required when <paramref name="mustHaveValue"/> is false,
+        /// and not allowed when it is true (eld-28). A version (<c>|x.y.z</c>) is ignored: an instance's
+        /// <c>Extension.url</c> carries none, so the extension is matched by its url only.</param>
+        /// <exception cref="IncorrectElementDefinitionException">When both or neither of the two are given.</exception>
+        public MustHaveValueValidator(bool mustHaveValue, IEnumerable<string>? valueAlternatives = null)
         {
-            ValueAlternatives = valueAlternatives?.ToArray() ?? [];
-        }
+            var alternatives = (valueAlternatives ?? [])
+                .Where(url => !string.IsNullOrWhiteSpace(url))
+                .Select(stripVersion)
+                .Distinct()
+                .ToArray();
 
-        /// <summary>
-        /// Whether the primitive must always have a value, i.e. no extension may replace it.
-        /// </summary>
-        public bool MustHaveValue => ValueAlternatives.Length == 0;
+            if (mustHaveValue && alternatives.Length > 0)
+                throw new IncorrectElementDefinitionException("mustHaveValue and valueAlternatives cannot both be given (eld-28).");
+            if (!mustHaveValue && alternatives.Length == 0)
+                throw new IncorrectElementDefinitionException($"{nameof(valueAlternatives)}: at least one extension url is required when {nameof(mustHaveValue)} is false.");
+
+            MustHaveValue = mustHaveValue;
+            ValueAlternatives = alternatives;
+
+            static string stripVersion(string url) => url.IndexOf('|') is var bar and >= 0 ? url[..bar] : url;
+        }
 
         /// <inheritdoc />
         protected override string Key => MustHaveValue ? "mustHaveValue" : "valueAlternatives";
 
         /// <inheritdoc />
-        protected override object Value => MustHaveValue ? true : new JArray(ValueAlternatives);
+        protected override object Value => MustHaveValue ? true : new JArray(ValueAlternatives.ToArray());
 
         /// <inheritdoc />
         internal override ResultReport BasicValidate(PocoNode input, ValidationSettings vc, ValidationState s)
@@ -88,16 +106,14 @@ namespace Firely.Fhir.Validation
                     .AsResult(s, input, nameof(MustHaveValueValidator), this);
             }
 
-            var alternatives = ValueAlternatives.Select(stripVersion).ToList();
-            var present = primitive.Extension.Select(e => e.Url).Where(u => u is not null).Select(u => stripVersion(u!)).ToList();
+            foreach (var extension in primitive.Extension)
+            {
+                if (extension.Url is { } url && ValueAlternatives.Contains(url)) return ResultReport.SUCCESS;
+            }
 
-            return present.Any(alternatives.Contains)
-                ? ResultReport.SUCCESS
-                : new IssueAssertion(Issue.CONTENT_ELEMENT_MUST_HAVE_VALUE_OR_CHILDREN,
-                        $"The primitive has no value, and none of the extensions allowed to replace it (valueAlternatives: {string.Join(", ", ValueAlternatives)}) is present.")
-                    .AsResult(s, input, nameof(MustHaveValueValidator), this);
-
-            static string stripVersion(string url) => url.IndexOf('|') is var bar and >= 0 ? url[..bar] : url;
+            return new IssueAssertion(Issue.CONTENT_ELEMENT_MUST_HAVE_VALUE_OR_CHILDREN,
+                    $"The primitive has no value, and none of the extensions allowed to replace it (valueAlternatives: {string.Join(", ", ValueAlternatives)}) is present.")
+                .AsResult(s, input, nameof(MustHaveValueValidator), this);
         }
     }
 }
