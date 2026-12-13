@@ -244,6 +244,10 @@ Firely.Fhir.Validation.MinMaxValueValidator.ToJson() -> Newtonsoft.Json.Linq.JTo
 Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode
 Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode.MaxValue = 1 -> Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode
 Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode.MinValue = 0 -> Firely.Fhir.Validation.MinMaxValueValidator.ValidationMode
+Firely.Fhir.Validation.MustHaveValueValidator
+Firely.Fhir.Validation.MustHaveValueValidator.MustHaveValue.get -> bool
+Firely.Fhir.Validation.MustHaveValueValidator.MustHaveValueValidator(System.Collections.Generic.IEnumerable<string!>? valueAlternatives = null) -> void
+Firely.Fhir.Validation.MustHaveValueValidator.ValueAlternatives.get -> string![]!
 Firely.Fhir.Validation.MultiElementSchemaResolver
 Firely.Fhir.Validation.MultiElementSchemaResolver.GetSchema(Firely.Fhir.Validation.Canonical! schemaUri) -> Firely.Fhir.Validation.ElementSchema?
 Firely.Fhir.Validation.MultiElementSchemaResolver.MultiElementSchemaResolver(params Firely.Fhir.Validation.IElementSchemaResolver![]! sources) -> void
@@ -465,6 +469,8 @@ override Firely.Fhir.Validation.JsonNullableValidator.Key.get -> string!
 override Firely.Fhir.Validation.JsonNullableValidator.Value.get -> object!
 override Firely.Fhir.Validation.MaxLengthValidator.Key.get -> string!
 override Firely.Fhir.Validation.MaxLengthValidator.Value.get -> object!
+override Firely.Fhir.Validation.MustHaveValueValidator.Key.get -> string!
+override Firely.Fhir.Validation.MustHaveValueValidator.Value.get -> object!
 override Firely.Fhir.Validation.PrimitiveLiteralTypeValidator.Key.get -> string!
 override Firely.Fhir.Validation.PrimitiveLiteralTypeValidator.Value.get -> object!
 override Firely.Fhir.Validation.RegExValidator.Key.get -> string!

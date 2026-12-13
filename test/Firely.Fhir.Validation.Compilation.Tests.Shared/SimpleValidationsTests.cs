@@ -660,5 +660,36 @@ namespace Firely.Fhir.Validation.Compilation.Tests
             result.IsSuccessful.Should().BeFalse(
                 "two addresses both matching the StreetAddress slice violates the slice max=1 cardinality");
         }
+
+        private const string DATA_ABSENT_REASON = "http://hl7.org/fhir/StructureDefinition/data-absent-reason";
+        private const string OTHER_EXTENSION = "http://example.org/fhir/StructureDefinition/other";
+
+        public static TheoryData<string, Patient, string?> MustHaveValueCases() => new()
+        {
+            { "values present", new Patient { BirthDate = "1974-12-25", Gender = AdministrativeGender.Male }, null },
+            { "no birthDate and gender at all", new Patient(), null },
+            { "birthDate value replaced by an extension",
+                new Patient { BirthDateElement = new Date { Extension = [new(DATA_ABSENT_REASON, new Code("unknown"))] } },
+                "Patient.birthDate[0]" },
+            { "gender value replaced by a data-absent-reason",
+                new Patient { GenderElement = new Code<AdministrativeGender> { Extension = [new(DATA_ABSENT_REASON, new Code("unknown"))] } }, null },
+            { "gender value replaced by another extension",
+                new Patient { GenderElement = new Code<AdministrativeGender> { Extension = [new(OTHER_EXTENSION, new FhirString("x"))] } },
+                "Patient.gender[0]" },
+        };
+
+        [Theory]
+        [MemberData(nameof(MustHaveValueCases))]
+        public void ValidateMustHaveValueAndValueAlternatives(string because, Patient patient, string? errorLocation)
+        {
+            var schema = _fixture.SchemaResolver.GetSchema(TestProfileArtifactSource.MUSTHAVEVALUE);
+            var results = schema!.Validate(patient.ToPocoNode(), _fixture.NewValidationSettings());
+
+            var errors = results.Errors.Where(e => e.IssueNumber == Issue.CONTENT_ELEMENT_MUST_HAVE_VALUE_OR_CHILDREN.Code).ToList();
+            if (errorLocation is null)
+                errors.Should().BeEmpty(because);
+            else
+                errors.Should().ContainSingle(because).Which.Location.Should().Be(errorLocation);
+        }
     }
 }

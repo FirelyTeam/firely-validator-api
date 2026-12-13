@@ -22,6 +22,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\ContentReferenceBuilderTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\FhirPathBuilderTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\MaxLengthBuilderTests.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\MustHaveValueBuilderTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CommonTypeRefComponentTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ExtensionSchemaValidationTests.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)FhirTests\ITestValidator.cs" />

@@ -56,6 +56,12 @@ namespace Firely.Fhir.Validation.Compilation.Tests
         
         public const string EXPANDEDPRIMITIVES = "http://validationtest.org/fhir/StructureDefinition/ExpandedPrimitives";
 
+        /// <summary>
+        /// Patient profile using the cross-version extensions for ElementDefinition.mustHaveValue (on birthDate)
+        /// and ElementDefinition.valueAlternatives (on gender, allowing only data-absent-reason).
+        /// </summary>
+        public const string MUSTHAVEVALUE = "http://validationtest.org/fhir/StructureDefinition/MustHaveValue";
+
         public const string EMPTYSNAPSHOTUNKNOWNBASE = "http://validationtest.org/fhir/StructureDefinition/EmptySnapshotDueToUnknownBaseProfile";
 
         /// <summary>
@@ -106,7 +112,32 @@ namespace Firely.Fhir.Validation.Compilation.Tests
             buildEmptySnapshotWithUnknownBaseProfile(),
             buildSliceWithRepeatingChildrenTestcase(),
             buildExpandedPrimitives(),
+            buildMustHaveValue(),
         ];
+
+        private static StructureDefinition buildMustHaveValue()
+        {
+            var result = createTestSD(MUSTHAVEVALUE, "MustHaveValue",
+                "Patient profile that does not allow birthDate's value to be replaced, and gender's only by a data-absent-reason", FHIRAllTypes.Patient);
+
+            var cons = result.Differential!.Element;
+
+            var gender = new ElementDefinition("Patient.gender");
+#if STU3
+            gender.AddExtension("http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.valueAlternatives",
+                new FhirUri("http://hl7.org/fhir/StructureDefinition/data-absent-reason"));
+#else
+            gender.AddExtension("http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.valueAlternatives",
+                new Hl7.Fhir.Model.Canonical("http://hl7.org/fhir/StructureDefinition/data-absent-reason"));
+#endif
+            cons.Add(gender);
+
+            var birthDate = new ElementDefinition("Patient.birthDate");
+            birthDate.SetExtension("http://hl7.org/fhir/5.0/StructureDefinition/extension-ElementDefinition.mustHaveValue", new FhirBoolean(true));
+            cons.Add(birthDate);
+
+            return result;
+        }
 
         private static StructureDefinition buildExpandedPrimitives()
         {
