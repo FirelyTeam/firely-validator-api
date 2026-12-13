@@ -79,6 +79,22 @@ namespace Firely.Fhir.Validation.Compilation.Tests
             results.IsSuccessful.Should().BeTrue("null value is allowed for date regex");
         }
 
+        // STU3's data-absent-reason is defined with context type "datatype" and context "*" (any datatype); from R4 on
+        // its context is the Element element. In every version it may replace the value of a primitive.
+        [Fact]
+        public void ValidateDataAbsentReasonInPlaceOfPrimitiveValue()
+        {
+            var patient = new Patient
+            {
+                BirthDateElement = new Date { Extension = [new("http://hl7.org/fhir/StructureDefinition/data-absent-reason", new Code("unknown"))] }
+            };
+
+            var schema = _fixture.SchemaResolver.GetSchema("http://hl7.org/fhir/StructureDefinition/Patient");
+            var results = schema!.Validate(patient.ToPocoNode(), _fixture.NewValidationSettings());
+
+            results.IsSuccessful.Should().BeTrue(results.ToString());
+        }
+
         [Fact]
         public void ValidatePatientWithNumericBirthDateReportsInvalidPrimitiveValue()
         {
