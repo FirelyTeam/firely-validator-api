@@ -39,6 +39,7 @@ public class StandardBuilders(IAsyncResourceResolver source) : ISchemaBuilder
                 new FhirStringBuilder(),
                 new FhirUriBuilder(),
                 new PrimitiveLiteralTypeBuilder(),
+                new MustHaveValueBuilder(),
                 new ExtensionContextBuilder(),
                 new IdExpectationBuilder(),
                 new UniqueContainedIdBuilder(),

@@ -676,5 +676,72 @@ namespace Firely.Fhir.Validation.Compilation.Tests
             result.IsSuccessful.Should().BeFalse(
                 "two addresses both matching the StreetAddress slice violates the slice max=1 cardinality");
         }
+
+        private const string ALLOWED_EXTENSION = TestProfileArtifactSource.MUSTHAVEVALUE_ALTERNATIVE;
+        private const string OTHER_EXTENSION = "http://example.org/fhir/StructureDefinition/other";
+
+        private static T replacedBy<T>(T primitive, string extensionUrl) where T : PrimitiveType
+        {
+            primitive.Extension.Add(new(extensionUrl, new Code("unknown")));
+            return primitive;
+        }
+
+        public static TheoryData<string, Patient, string?> MustHaveValueCases() => new()
+        {
+            { "values present",
+                new Patient
+                {
+                    Active = true, BirthDate = "1974-12-25", Deceased = new FhirBoolean(false),
+                    Name = [new HumanName { Given = ["Alex", "Sam"] }]
+                }, null },
+            { "no constrained elements at all", new Patient(), null },
+            { "birthDate value replaced by an extension",
+                new Patient { BirthDateElement = replacedBy(new Date(), ALLOWED_EXTENSION) }, "Patient.birthDate[0]" },
+            { "repeating name.given: the second value replaced by an extension",
+                new Patient { Name = [new HumanName { GivenElement = [new FhirString("Alex"), replacedBy(new FhirString(), ALLOWED_EXTENSION)] }] },
+                "Patient.name[0].given[1]" },
+            { "choice deceased[x]: a boolean value replaced by an extension",
+                new Patient { Deceased = replacedBy(new FhirBoolean(), ALLOWED_EXTENSION) }, "Patient.deceased[0]" },
+            { "active value replaced by the allowed extension",
+                new Patient { ActiveElement = replacedBy(new FhirBoolean(), ALLOWED_EXTENSION) }, null },
+            { "active value replaced by the allowed extension, next to another extension",
+                new Patient { ActiveElement = replacedBy(replacedBy(new FhirBoolean(), OTHER_EXTENSION), ALLOWED_EXTENSION) }, null },
+            { "active value replaced by another extension",
+                new Patient { ActiveElement = replacedBy(new FhirBoolean(), OTHER_EXTENSION) }, "Patient.active[0]" },
+        };
+
+        [Theory]
+        [MemberData(nameof(MustHaveValueCases))]
+        public void ValidateMustHaveValueAndValueAlternatives(string because, Patient patient, string? errorLocation)
+            => validateMustHaveValue(TestProfileArtifactSource.MUSTHAVEVALUE, because, patient, errorLocation);
+
+        [Theory]
+        [MemberData(nameof(MustHaveValueCases))]
+        public void ValidateMustHaveValueAndValueAlternativesInheritedByDerivedProfile(string because, Patient patient, string? errorLocation)
+            => validateMustHaveValue(TestProfileArtifactSource.MUSTHAVEVALUEDERIVED, because, patient, errorLocation);
+
+#if R5
+        [Theory]
+        [MemberData(nameof(MustHaveValueCases))]
+        public void ValidateNativeMustHaveValueAndValueAlternatives(string because, Patient patient, string? errorLocation)
+            => validateMustHaveValue(TestProfileArtifactSource.MUSTHAVEVALUENATIVE, because, patient, errorLocation);
+#endif
+
+        private void validateMustHaveValue(string profile, string because, Patient patient, string? errorLocation)
+        {
+            var schema = _fixture.SchemaResolver.GetSchema(profile);
+            var results = schema!.Validate(patient.ToPocoNode(), _fixture.NewValidationSettings());
+
+            if (errorLocation is null)
+            {
+                results.IsSuccessful.Should().BeTrue(because);
+            }
+            else
+            {
+                var error = results.Errors.Should().ContainSingle(because).Subject;
+                error.IssueNumber.Should().Be(Issue.CONTENT_ELEMENT_MUST_HAVE_VALUE_OR_CHILDREN.Code);
+                error.Location.Should().Be(errorLocation);
+            }
+        }
     }
 }

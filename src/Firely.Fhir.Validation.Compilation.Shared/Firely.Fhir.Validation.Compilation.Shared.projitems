@@ -48,6 +48,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\StandardBuilders.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\CanonicalBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\MaxLengthBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\MustHaveValueBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\IdExpectationBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\UniqueContainedIdBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SchemaBuilders\ImpliedStringPrefixBuilder.cs" />
