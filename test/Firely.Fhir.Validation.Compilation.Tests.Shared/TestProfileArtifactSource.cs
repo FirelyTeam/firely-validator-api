@@ -135,18 +135,12 @@ namespace Firely.Fhir.Validation.Compilation.Tests
         /// <summary>
         /// The extension the MustHaveValue profiles allow in place of Patient.active's value.
         /// </summary>
-        /// <remarks>STU3 uses a stand-in: the validator rejects STU3's data-absent-reason (context type datatype,
-        /// context "*") on every primitive, independently of mustHaveValue.</remarks>
-#if STU3
-        public const string MUSTHAVEVALUE_ALTERNATIVE = "http://validationtest.org/fhir/StructureDefinition/absent-reason";
-#else
         public const string MUSTHAVEVALUE_ALTERNATIVE = "http://hl7.org/fhir/StructureDefinition/data-absent-reason";
-#endif
 
         private static StructureDefinition buildMustHaveValue()
         {
             var result = createTestSD(MUSTHAVEVALUE, "MustHaveValue",
-                "Patient profile that does not allow the values of name.given, birthDate and deceased[x] to be replaced, and active's only by a data-absent-reason (or its STU3 stand-in)",
+                "Patient profile that does not allow the values of name.given, birthDate and deceased[x] to be replaced, and active's only by a data-absent-reason",
                 FHIRAllTypes.Patient);
 
             var cons = result.Differential!.Element;
