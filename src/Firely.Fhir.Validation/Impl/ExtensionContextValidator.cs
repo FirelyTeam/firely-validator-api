@@ -104,7 +104,8 @@ public class ExtensionContextValidator : IValidatable
                           throw new InvalidOperationException("No context found while validating the context of an extension.");
         return context.Type switch
         {
-            ContextType.DATATYPE => context.Expression == "Any" || validateElementContext(context.Expression, contextNode, vc),
+            // STU3 writes "*" for any datatype (e.g. data-absent-reason); "Any" is kept as well.
+            ContextType.DATATYPE => context.Expression is "*" or "Any" || validateElementContext(context.Expression, contextNode, vc),
             ContextType.EXTENSION => validateExtensionContext(context.Expression, contextNode),
             ContextType.FHIRPATH => validateFhirPathContext(context.Expression, contextNode, vc),
             ContextType.ELEMENT => validateElementContext(context.Expression, contextNode, vc),
