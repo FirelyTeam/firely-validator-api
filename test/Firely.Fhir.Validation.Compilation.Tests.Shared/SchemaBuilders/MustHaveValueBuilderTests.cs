@@ -87,6 +87,26 @@ namespace Firely.Fhir.Validation.Compilation.Tests
         }
 
         [TestMethod]
+        public void InvalidPrimitiveValuesAreIgnoredInsteadOfThrowing()
+        {
+            // A leniently parsed profile can carry a value of the wrong type in JsonValue.
+            var def = new ElementDefinition("Patient.birthDate");
+#if STU3
+            def.AddExtension(MustHaveValueBuilder.VALUE_ALTERNATIVES_EXTENSION, new FhirUri { JsonValue = 42 });
+#else
+            def.AddExtension(MustHaveValueBuilder.VALUE_ALTERNATIVES_EXTENSION, new Hl7.Fhir.Model.Canonical { JsonValue = 42 });
+#endif
+            def.AddExtension(MustHaveValueBuilder.MUST_HAVE_VALUE_EXTENSION, new FhirBoolean { JsonValue = "yes" });
+            def.Extension.Add(new Extension { UrlElement = new FhirUri { JsonValue = 42 } });
+#if !STU3
+            def.MustHaveValueElement = new FhirBoolean { JsonValue = "yes" };
+            def.ValueAlternativesElement = [new Hl7.Fhir.Model.Canonical { JsonValue = 42 }];
+#endif
+
+            build(def).Should().BeEmpty();
+        }
+
+        [TestMethod]
         public void MustHaveValueWinsOverValueAlternatives()
         {
             // Forbidden by eld-28, but should it happen, the stricter rule applies.

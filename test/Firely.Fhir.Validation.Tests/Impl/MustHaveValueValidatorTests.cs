@@ -36,6 +36,14 @@ namespace Firely.Fhir.Validation.Tests
             return s.ToPocoNode();
         }
 
+        private static PocoNode withInvalidExtensionUrl()
+        {
+            // A leniently parsed instance can carry a value of the wrong type in JsonValue.
+            var s = new FhirString();
+            s.Extension.Add(new Extension { UrlElement = new FhirUri { JsonValue = 42 }, Value = new Code("unknown") });
+            return s.ToPocoNode();
+        }
+
         public override IEnumerable<object?[]> GetData()
         {
             var mustHaveValue = new MustHaveValueValidator(mustHaveValue: true);
@@ -53,6 +61,7 @@ namespace Firely.Fhir.Validation.Tests
             yield return [alternatives, withoutValue(OTHER, DAR), true, null, "valueAlternatives: other extensions may appear next to a listed one"];
             yield return [alternatives, withoutValue(OTHER), false, issue, "valueAlternatives: an unlisted extension does not replace the value"];
             yield return [new MustHaveValueValidator(mustHaveValue: false, [DAR + "|5.0.0"]), withoutValue(DAR), true, null, "valueAlternatives: versions of the canonicals are ignored"];
+            yield return [alternatives, withInvalidExtensionUrl(), false, issue, "valueAlternatives: an extension url that is not a string does not match, and does not throw"];
         }
     }
 

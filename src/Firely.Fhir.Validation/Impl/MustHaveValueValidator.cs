@@ -106,9 +106,10 @@ namespace Firely.Fhir.Validation
                     .AsResult(s, input, nameof(MustHaveValueValidator), this);
             }
 
+            // Read the url through JsonValue: on a leniently parsed instance it may hold an invalid (non-string) value.
             foreach (var extension in primitive.Extension)
             {
-                if (extension.Url is { } url && ValueAlternatives.Contains(url)) return ResultReport.SUCCESS;
+                if (extension.UrlElement?.JsonValue is string url && ValueAlternatives.Contains(url)) return ResultReport.SUCCESS;
             }
 
             return new IssueAssertion(Issue.CONTENT_ELEMENT_MUST_HAVE_VALUE_OR_CHILDREN,

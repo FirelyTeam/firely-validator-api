@@ -45,31 +45,32 @@ namespace Firely.Fhir.Validation.Compilation
                 yield return new MustHaveValueValidator(mustHaveValue: false, alternatives);
         }
 
+        // All primitives are read through JsonValue: a leniently parsed profile can carry an invalid value
+        // there (e.g. a number where a string is expected), which the typed Value getters cannot convert.
         private static bool mustHaveValue(ElementDefinition def)
         {
 #if !STU3
-            if (def.MustHaveValue == true) return true;
+            if (def.MustHaveValueElement?.JsonValue is true) return true;
 #endif
-            return def.GetExtension(MUST_HAVE_VALUE_EXTENSION)?.Value is FhirBoolean { Value: true };
+            return extensionsOf(def, MUST_HAVE_VALUE_EXTENSION).Any(e => e.Value is FhirBoolean { JsonValue: true });
         }
 
         private static List<string> valueAlternatives(ElementDefinition def)
         {
             // The extension's value is a canonical from R4 on, and a uri in STU3.
-            var fromExtensions = def.Extension
-                .Where(e => e.Url == VALUE_ALTERNATIVES_EXTENSION)
+            var fromExtensions = extensionsOf(def, VALUE_ALTERNATIVES_EXTENSION)
                 .Select(e => e.Value switch
                 {
 #if !STU3
-                    Hl7.Fhir.Model.Canonical canonical => canonical.Value,
+                    Hl7.Fhir.Model.Canonical canonical => canonical.JsonValue as string,
 #endif
-                    FhirUri uri => uri.Value,
+                    FhirUri uri => uri.JsonValue as string,
                     _ => null
                 });
 #if !STU3
-            var fromElement = def.ValueAlternatives ?? [];
+            var fromElement = (def.ValueAlternativesElement ?? []).Select(c => c.JsonValue as string);
 #else
-            var fromElement = Enumerable.Empty<string>();
+            var fromElement = Enumerable.Empty<string?>();
 #endif
             // MustHaveValueValidator drops blanks, versions and duplicates.
             return fromElement.Concat(fromExtensions)
@@ -77,6 +78,9 @@ namespace Firely.Fhir.Validation.Compilation
                 .Select(url => url!)
                 .ToList();
         }
+
+        private static IEnumerable<Extension> extensionsOf(ElementDefinition def, string url) =>
+            def.Extension.Where(e => e.UrlElement?.JsonValue as string == url);
     }
 }
 #pragma warning restore CS0618 // Type or member is obsolete
