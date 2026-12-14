@@ -35,6 +35,8 @@ public class ExtensionContextValidatorTests
     [TestMethod]
     [DataRow(ExtensionContextValidator.ContextType.DATATYPE, "boolean", true)]
     [DataRow(ExtensionContextValidator.ContextType.DATATYPE, "string", false)]
+    [DataRow(ExtensionContextValidator.ContextType.DATATYPE, "*", true)]   // STU3's wildcard for any datatype, e.g. data-absent-reason
+    [DataRow(ExtensionContextValidator.ContextType.DATATYPE, "Any", true)]
     [DataRow(ExtensionContextValidator.ContextType.RESOURCE, "Patient.active", true)]
     [DataRow(ExtensionContextValidator.ContextType.RESOURCE, "OperationOutcome", false)]
     [DataRow(ExtensionContextValidator.ContextType.EXTENSION, "http://example.org/extensions#test", false)]
