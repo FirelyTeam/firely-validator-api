@@ -80,6 +80,50 @@ namespace Firely.Fhir.Validation.Tests
             Assert.AreEqual("ele-1", (extension.Value as FhirString)?.Value);
         }
 
+        private const string REF1_EXPRESSION = "reference.exists() implies (reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids')) or (reference='#' and %rootResource!=%resource))";
+        private const string REF1_MESSAGE = "Instance failed constraint ref-1 \"SHALL have a contained resource if a local reference is provided\"";
+
+        private const string REF1_DETAILS = ": 'reference' is present but has no value, so the constraint cannot be evaluated. Provide a value for 'reference'";
+
+        private string? validateRef1(FhirString reference, string expression = REF1_EXPRESSION)
+        {
+            var validator = new FhirPathValidator("ref-1", expression, "SHALL have a contained resource if a local reference is provided");
+            var input = new ResourceReference { ReferenceElement = reference }.ToPocoNode();
+
+            return validator.Validate(input, ValidationSettings.BuildMinimalContext(fpCompiler: _fpCompiler))
+                .ToOperationOutcome().Issue.SingleOrDefault()?.Details?.Text;
+        }
+
+        [TestMethod]
+        public void Ref1OnReferenceWithOnlyAnExtensionReportsTheMissingValue()
+        {
+            var reference = new FhirString();
+            reference.AddExtension("http://example.org/extension", new FhirString("%resource.subject.reference"));
+
+            validateRef1(reference).Should().Be(REF1_MESSAGE + REF1_DETAILS);
+        }
+
+        [TestMethod]
+        public void Ref1OnReferenceWithOnlyAnIdReportsTheMissingValue() =>
+            validateRef1(new FhirString { ElementId = "id" }).Should().Be(REF1_MESSAGE + REF1_DETAILS);
+
+        [TestMethod]
+        public void Ref1OfAProfileWithItsOwnExpressionReportsOnlyTheConstraint() =>
+            validateRef1(new FhirString { ElementId = "id" }, "display.exists()").Should().Be(REF1_MESSAGE);
+
+        [TestMethod]
+        public void Ref1OnUnknownLocalReferenceReportsOnlyTheConstraint() =>
+            validateRef1(new FhirString("#unknown")).Should().Be(REF1_MESSAGE);
+
+        [TestMethod]
+        public void Ref1OnReferenceWithValueAndExtensionSucceeds()
+        {
+            var reference = new FhirString("Patient/placeholder");
+            reference.AddExtension("http://example.org/extension", new FhirString("%resource.subject.reference"));
+
+            validateRef1(reference).Should().BeNull();
+        }
+
         [TestMethod]
         public void ValidateIncorrectFhirPath()
         {

@@ -727,6 +727,20 @@ namespace Firely.Fhir.Validation.Compilation.Tests
             => validateMustHaveValue(TestProfileArtifactSource.MUSTHAVEVALUENATIVE, because, patient, errorLocation);
 #endif
 
+        [Fact]
+        public void Ref1OnReferenceWithoutValueReportsTheMissingValue()
+        {
+            var reference = new FhirString();
+            reference.AddExtension("http://hl7.org/fhir/StructureDefinition/data-absent-reason", new Code("unknown"));
+            var patient = new Patient { ManagingOrganization = new ResourceReference { ReferenceElement = reference } };
+
+            var schema = _fixture.SchemaResolver.GetSchema(Canonical.ForCoreType("Patient"))!;
+            var outcome = schema.Validate(patient.ToPocoNode(), _fixture.NewValidationSettings()).CleanUp().ToOperationOutcome();
+
+            outcome.Issue.Select(i => i.Details!.Text).Should().ContainSingle(text => text!.Contains("ref-1"))
+                .Which.Should().Contain("'reference' is present but has no value");
+        }
+
         private void validateMustHaveValue(string profile, string because, Patient patient, string? errorLocation)
         {
             var schema = _fixture.SchemaResolver.GetSchema(profile);

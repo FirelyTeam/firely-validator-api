@@ -70,7 +70,14 @@ namespace Firely.Fhir.Validation
         ///<inheritdoc cref="IJsonSerializable.ToJson"/>
         public abstract JToken ToJson();
         
-        internal record InvariantResult(bool Success, ResultReport? Report, string? Invariant = null);
+        internal record InvariantResult(bool Success, ResultReport? Report, string? Invariant = null)
+        {
+            /// <summary>
+            /// Explains why the invariant failed on this instance, for failures that <see cref="HumanDescription"/>
+            /// does not make clear. It is added to the end of the issue's message.
+            /// </summary>
+            public string? FailureDetails { get; init; }
+        }
 
         /// <summary>
         /// Implements the logic for running the invariant.
@@ -100,7 +107,7 @@ namespace Firely.Fhir.Validation
                 return new IssueAssertion(sev == IssueSeverity.Error ?
                         Issue.CONTENT_ELEMENT_FAILS_ERROR_CONSTRAINT :
                         Issue.CONTENT_ELEMENT_FAILS_WARNING_CONSTRAINT,
-                        $"Instance failed constraint {getDescription()}").AsResult(s, input, nameof(InvariantValidator),
+                        $"Instance failed constraint {getDescription()}{getDetails()}").AsResult(s, input, nameof(InvariantValidator),
                         this);
             }
             else
@@ -108,6 +115,8 @@ namespace Firely.Fhir.Validation
 
             string getDescription() => Key +
                 (!string.IsNullOrEmpty(HumanDescription) ? $" \"{HumanDescription}\"" : null);
+
+            string? getDetails() => result.FailureDetails is { } details ? $": {details}" : null;
 
         }
 

@@ -138,7 +138,7 @@ namespace Firely.Fhir.Validation
                 };
                 
                 var success = predicate(input, context, vc);
-                return new(success, null, Expression);
+                return new(success, null, Expression) { FailureDetails = success ? null : getFailureDetails(input) };
             }
             catch (Exception e)
             {
@@ -147,6 +147,17 @@ namespace Firely.Fhir.Validation
                     .AsResult(s, input, nameof(FhirPathValidator), this));
             }
         }
+
+        /// <summary>
+        /// Invariant "ref-1" also fails on a Reference whose <c>reference</c> has only an id or extensions: the element
+        /// exists, but there is no value to evaluate. The description of "ref-1" is about contained resources, so it
+        /// does not explain that failure. The expression is checked as well, since a profile can use the key "ref-1" for
+        /// a constraint of its own.
+        /// </summary>
+        private string? getFailureDetails(PocoNode input) =>
+            Key == "ref-1" && Expression.Contains("reference.startsWith('#')") && input.Poco is ResourceReference { ReferenceElement: { JsonValue: null } }
+                ? "'reference' is present but has no value, so the constraint cannot be evaluated. Provide a value for 'reference'"
+                : null;
 
         /// <summary>
         /// The compiler used to process the <see cref="FhirPathValidator.Expression"/> and validate the data,
