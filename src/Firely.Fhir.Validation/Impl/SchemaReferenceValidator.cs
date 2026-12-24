@@ -56,13 +56,16 @@ namespace Firely.Fhir.Validation
             if (vc.ElementSchemaResolver is null)
                 throw new ArgumentException($"Cannot validate because {nameof(ValidationSettings)} does not contain an ElementSchemaResolver.");
 
-            var location = input is PocoListNode list ? list.GetCommonLocation() : input.FirstOrDefault()?.GetLocation() ?? "unknown";
-
-            return FhirSchemaGroupAnalyzer.FetchSchema(vc.ElementSchemaResolver, state, SchemaUri, location) switch
+            return FhirSchemaGroupAnalyzer.FetchSchema(vc.ElementSchemaResolver, state, SchemaUri, getLocation) switch
             {
+                // For an empty slice, only report a schema that can't be resolved. Its contents describe elements that
+                // aren't there: validating them would give errors for types the instance doesn't use.
+                (_, null, _) when state.InEmptySlice => ResultReport.SUCCESS,
                 (var schema, null, _) => schema!.ValidateInternal(input, vc, state),
                 (_, var error, _) => error
             };
+
+            string getLocation() => input is PocoListNode list ? list.GetCommonLocation() : input.FirstOrDefault()?.GetLocation() ?? "unknown";
         }
         
         /// <inheritdoc/>

@@ -80,7 +80,9 @@ namespace Firely.Fhir.Validation
             return selectedScopedNodes switch
             {
                 // 0, 1 or more results are ok for group validatables. Even an empty result is valid for, say, cardinality constraints.
-                _ when Other is IGroupValidatable igv => igv.Validate(selectedScopedNodes, vc, state),
+                // An empty result is passed as an empty list with a parent, since group validatables need that to determine the location.
+                _ when Other is IGroupValidatable igv =>
+                    igv.Validate(selectedScopedNodes.Count > 0 ? selectedScopedNodes : new PocoListNode([], input, Path), vc, state),
 
                 // A non-group validatable cannot be used with 0 results.
                 { Count: 0 } => new ResultReport(ValidationResult.Failure,

@@ -8,6 +8,7 @@
 
 using Hl7.Fhir.Model;
 using Hl7.Fhir.Support;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -43,10 +44,15 @@ namespace Firely.Fhir.Validation
         /// <summary>
         /// Tries to resolve a canonical, reporting on the outcome. 
         /// </summary>
-        public static SchemaFetchResult FetchSchema(IElementSchemaResolver resolver, ValidationState state, Canonical canonical, string location)
+        public static SchemaFetchResult FetchSchema(IElementSchemaResolver resolver, ValidationState state, Canonical canonical, string location) =>
+            FetchSchema(resolver, state, canonical, () => location);
+
+        /// <inheritdoc cref="FetchSchema(IElementSchemaResolver, ValidationState, Canonical, string)"/>
+        /// <remarks>The location is only computed when an error is reported.</remarks>
+        public static SchemaFetchResult FetchSchema(IElementSchemaResolver resolver, ValidationState state, Canonical canonical, Func<string> getLocation)
         {
             ResultReport makeUnresolvableError(string message) => new(ValidationResult.Undecided,
-                new IssueAssertion(Issue.UNAVAILABLE_REFERENCED_PROFILE, message).asResult(location, state.Location.DefinitionPath).Evidence);
+                new IssueAssertion(Issue.UNAVAILABLE_REFERENCED_PROFILE, message).asResult(getLocation(), state.Location.DefinitionPath).Evidence);
             
             var (coreSchema, version, anchor) = canonical;
 
