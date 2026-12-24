@@ -227,11 +227,14 @@ namespace Firely.Fhir.Validation
             }
             
             var pn = input as PocoNodeOrList ?? slices.First();
+
+            // Slices without elements get an empty list that still knows its parent and name, so errors have a location.
+            var emptyBucket = new PocoListNode([], pn.Parent, pn.Name);
             evidence.AddRange(buckets
                 .Where(slice => slice.Value is null && slice.Key.Required)
                 .Select(slice => new IssueAssertion(Issue.CONTENT_INCORRECT_OCCURRENCE, $"No elements matched required slice: '{pn.Name}:{slice.Key.Name}'")
                     .AsResult(state, pn.Parent!, nameof (SliceValidator), this)));
-            evidence.AddRange(buckets.Validate(vc, state));
+            evidence.AddRange(buckets.Validate(emptyBucket, vc, state));
 
             return ResultReport.Combine(evidence);
         }
@@ -278,7 +281,7 @@ namespace Firely.Fhir.Validation
 
             public void AddToDefault(PocoNode item) => _defaultBucket.Add(item);
 
-            public ResultReport[] Validate(ValidationSettings vc, ValidationState state)
+            public ResultReport[] Validate(PocoListNode emptyBucket, ValidationSettings vc, ValidationState state)
             {
                 // we check for any slices' type, and use that as the type for the whole slice
                 var type = this.Keys
@@ -290,23 +293,25 @@ namespace Firely.Fhir.Validation
 
                 return 
                     this.Select(slice => 
-                            slice.Key.Assertion.ValidateMany(slice.Value ?? [],
+                            slice.Key.Assertion.ValidateMany(slice.Value ?? (IEnumerable<PocoNode>)emptyBucket,
                             vc,
-                            forSlice(state, slice.Key.Name, type)
+                            forSlice(state, slice.Key.Name, type, slice.Value is null)
                         ))
                     .Append(_defaultAssertion
                         .ValidateMany(
-                            _defaultBucket, 
+                            _defaultBucket.Count > 0 ? _defaultBucket : emptyBucket,
                             vc, 
-                            forSlice(state, "@default", type)
+                            forSlice(state, "@default", type, _defaultBucket.Count == 0)
                         )
                     )
                     .ToArray();
             }
 
-            private static ValidationState forSlice(ValidationState current, string sliceName, string type) =>
-                current
-                    .UpdateLocation(vs => vs.CheckSlice(sliceName, type));
+            private static ValidationState forSlice(ValidationState current, string sliceName, string type, bool isEmpty)
+            {
+                var state = current.UpdateLocation(vs => vs.CheckSlice(sliceName, type));
+                return isEmpty ? state.ForEmptySlice() : state;
+            }
         }
     }
 

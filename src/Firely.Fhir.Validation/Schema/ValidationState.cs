@@ -122,6 +122,16 @@ namespace Firely.Fhir.Validation
         internal LocationState Location { get; private set; } = new();
 
         /// <summary>
+        /// Whether a slice (or default bucket) without elements is being validated.
+        /// </summary>
+        internal bool InEmptySlice { get; private set; }
+
+        /// <summary>
+        /// Create a state for validating a slice (or default bucket) without elements.
+        /// </summary>
+        internal ValidationState ForEmptySlice() => this with { InEmptySlice = true };
+
+        /// <summary>
         /// Update the location, returning a new state with the updated location.
         /// </summary>
         internal ValidationState UpdateLocation(Func<DefinitionPath, DefinitionPath> pathStackUpdate) =>
@@ -129,6 +139,7 @@ namespace Firely.Fhir.Validation
             {
                 Global = Global,
                 Instance = Instance,
+                InEmptySlice = InEmptySlice,
                 Location = new LocationState
                 {
                     DefinitionPath = pathStackUpdate(Location.DefinitionPath)
